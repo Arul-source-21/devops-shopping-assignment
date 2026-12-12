@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Supply</title>
+<style>
+body{background:#f4f2ea;color:#173e33;font:17px/1.55 system-ui;margin:7vh auto;padding:0 5%;max-width:600px}
+main{background:white;border-radius:20px;padding:5%;box-shadow:0 10px 35px #183d3210}
+.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ddd;padding:16px 0}
+button,input{font:inherit;padding:7px 12px;border:1px solid #ccc;border-radius:9px}
+button{background:#17543e;color:white;cursor:pointer}button:disabled{opacity:.45}
+input{width:110px}small{letter-spacing:2px}strong{font-size:22px}
+</style>
+<small>CAMPUS SUPPLY / DEMO SHOP</small>
+<h1>Study essentials</h1>
+<main>
+<div id="items"></div>
+<p><label>Coupon <input id="code" placeholder="SAVE10"></label></p>
+<div id="receipt" aria-live="polite"></div>
+<button id="order">Demo checkout</button>
+<p role="status" id="status"></p>
+</main>
+<script src="cart.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const counts = products.map(() => 0);
+function render() {
+  el('status').textContent = '';
+  el('items').innerHTML = products.map(({name,price}, i) =>
+    `<div class="row"><span>${name}<br>₹${price}</span>
+    <span><button aria-label="Remove ${name}" onclick="change(${i},-1)" ${counts[i]===0?'disabled':''}>−</button>
+    ${counts[i]} <button aria-label="Add ${name}" onclick="change(${i},1)" ${counts[i]===99?'disabled':''}>+</button></span></div>`).join('');
+  const {subtotal,discount,due} = total(counts,el('code').value);
+  el('receipt').innerHTML = `Subtotal ₹${subtotal} · Discount ₹${discount}<p><strong>Total ₹${due}</strong></p>`;
+  el('order').disabled = !due;
+}
+function change(i,delta) {
+  counts[i] += delta;
+  render();
+}
+el('code').oninput = render;
+el('order').onclick = () => {
+  const {due} = total(counts,el('code').value);
+  counts.fill(0);
+  el('code').value = '';
+  render();
+  el('status').textContent = 'Demo order complete for ₹'+due+'. No payment taken.';
+};
+render();
+</script>
+</html>
