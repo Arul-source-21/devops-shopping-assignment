@@ -6,8 +6,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: node --test
@@ -17,7 +17,7 @@ jobs:
           docker run -d --name shop -p 127.0.0.1:8080:80 campus-shop
           curl --retry 5 --retry-connrefused -fsS http://localhost:8080/ | grep 'Study essentials'
           curl -fsS http://localhost:8080/cart.js | grep 'function total'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           name: tested-storefront
